@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة المهام اليومية المتقدمة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+            transition: background 0.3s;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            transition: background 0.3s;
+        }
+
+        body.dark-mode .container {
+            background: #2a2a3e;
+            color: #e0e0e0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(180deg);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .date {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        body.dark-mode .stats {
+            background: #1f1f2e;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        body.dark-mode .stat-card {
+            background: #2a2a3e;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.2em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-top: 8px;
+        }
+
+        body.dark-mode .stat-label {
+            color: #a0a0a0;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 30px;
+        }
+
+        body.dark-mode .progress-bar {
+            background: #1f1f2e;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: attr(data-progress);
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .input-section {
+            padding: 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        body.dark-mode .input-section {
+            border-bottom-color: #3a3a4e;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        #taskInput {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        body.dark-mode #taskInput {
+            background: #1f1f2e;
+            border-color: #3a3a4e;
+            color: #e0e0e0;
+        }
+
+        #taskInput:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .priority-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .time-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .time-selector label {
+            font-weight: 600;
+            color: #6c757d;
+            white-space: nowrap;
+        }
+
+        body.dark-mode .time-selector label {
+            color: #a0a0a0;
+        }
+
+        #taskStartTime, #taskEndTime {
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        body.dark-mode #taskStartTime,
+        body.dark-mode #taskEndTime {
+            background: #1f1f2e;
+            border-color: #3a3a4e;
+            color: #e0e0e0;
+            color-scheme: dark;
+        }
+
+        #taskStartTime:focus,
+        #taskEndTime:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-clear-time {
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .btn-clear-time:hover {
+            background: #5a6268;
+        }
+
+        .priority-selector label {
+            font-weight: 600;
+            color: #6c757d;
+        }
+
+        body.dark-mode .priority-selector label {
+            color: #a0a0a0;
+        }
+
+        .priority-btn {
+            padding: 8px 15px;
+            border: 2px solid;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: all 0.3s;
+            background: transparent;
+        }
+
+        .priority-btn.high {
+            border-color: #dc3545;
+            color: #dc3545;
+        }
+
+        .priority-btn.medium {
+            border-color: #ffc107;
+            color: #ffc107;
+        }
+
+        .priority-btn.low {
+            border-color: #28a745;
+            color: #28a745;
+        }
+
+        .priority-btn.active.high {
+            background: #dc3545;
+            color: white;
+        }
+
+        .priority-btn.active.medium {
+            background: #ffc107;
+            color: white;
+        }
+
+        .priority-btn.active.low {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            padding: 10px 20px;
+            font-size: 0.9em;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .filter-section {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        body.dark-mode .filter-section {
+            background: #1f1f2e;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        body.dark-mode .filter-btn {
+            background: #2a2a3e;
+            border-color: #3a3a4e;
+            color: #e0e0e0;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .tasks-section {
+            padding: 30px;
+            min-height: 300px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .tasks-section::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .tasks-section::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        body.dark-mode .tasks-section::-webkit-scrollbar-track {
+            background: #1f1f2e;
+        }
+
+        .tasks-section::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        .task-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+            animation: slideIn 0.3s ease;
+            border-right: 4px solid transparent;
+        }
+
+        body.dark-mode .task-item {
+            background: #1f1f2e;
+        }
+
+        .task-item.priority-high {
+            border-right-color: #dc3545;
+        }
+
+        .task-item.priority-medium {
+            border-right-color: #ffc107;
+        }
+
+        .task-item.priority-low {
+            border-right-color: #28a745;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .task-item:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+        }
+
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-text {
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85em;
+            color: #6c757d;
+            flex-wrap: wrap;
+        }
+
+        body.dark-mode .task-meta {
+            color: #a0a0a0;
+        }
+
+        .priority-badge {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .priority-badge.high {
+            background: #dc354520;
+            color: #dc3545;
+        }
+
+        .priority-badge.medium {
+            background: #ffc10720;
+            color: #ffc107;
+        }
+
+        .priority-badge.low {
+            background: #28a74520;
+            color: #28a745;
+        }
+
+        .task-deadline {
+            background: #667eea20;
+            color: #667eea;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .task-deadline.overdue {
+            background: #dc354520;
+            color: #dc3545;
+            animation: pulse 2s infinite;
+        }
+
+        .task-duration {
+            background: #17a2b820;
+            color: #17a2b8;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .task-time-range {
+            background: #6f42c120;
+            color: #6f42c1;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .task-deadline.in-progress {
+            background: #28a74520;
+            color: #28a745;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        body.dark-mode .empty-state {
+            color: #a0a0a0;
+        }
+
+        .empty-state .icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #28a745;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+            animation: slideDown 0.3s ease;
+            display: none;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -100%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        .search-box {
+            margin-bottom: 15px;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 0.95em;
+        }
+
+        body.dark-mode #searchInput {
+            background: #1f1f2e;
+            border-color: #3a3a4e;
+            color: #e0e0e0;
+        }
+
+        @media (max-width: 768px) {
+            .input-wrapper {
+                flex-direction: column;
+            }
+
+            .priority-selector {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification"></div>
+
+    <div class="container">
+        <div class="header">
+            <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            <h1>📋 لوحة المهام المتقدمة</h1>
+            <div class="date" id="currentDate"></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTasks">0</div>
+                <div class="stat-label">إجمالي المهام</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedTasks">0</div>
+                <div class="stat-label">المكتملة ✓</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingTasks">0</div>
+                <div class="stat-label">المتبقية ⏳</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completionRate">0%</div>
+                <div class="stat-label">نسبة الإنجاز</div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" data-progress="0%"></div>
+        </div>
+
+        <div class="input-section">
+            <div class="input-wrapper">
+                <input type="text" id="taskInput" placeholder="✍️ أضف مهمة جديدة..." />
+                <button class="btn btn-add" onclick="addTask()">➕ إضافة</button>
+            </div>
+            
+            <div class="priority-selector">
+                <label>الأولوية:</label>
+                <button class="priority-btn high" onclick="selectPriority('high')">🔴 عالية</button>
+                <button class="priority-btn medium active" onclick="selectPriority('medium')">🟡 متوسطة</button>
+                <button class="priority-btn low" onclick="selectPriority('low')">🟢 منخفضة</button>
+            </div>
+
+            <div class="time-selector">
+                <label>⏰ وقت البداية:</label>
+                <input type="time" id="taskStartTime" />
+                <label>⏰ وقت النهاية:</label>
+                <input type="time" id="taskEndTime" />
+                <button class="btn-clear-time" onclick="clearTimes()">مسح</button>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="clearCompleted()">🗑️ حذف المكتملة</button>
+                <button class="btn btn-secondary" onclick="clearAll()">⚠️ حذف الكل</button>
+                <button class="btn btn-secondary" onclick="exportTasks()">💾 تصدير</button>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <button class="filter-btn active" onclick="filterTasks('all')">📝 الكل</button>
+            <button class="filter-btn" onclick="filterTasks('pending')">⏳ قيد التنفيذ</button>
+            <button class="filter-btn" onclick="filterTasks('completed')">✅ مكتملة</button>
+            <button class="filter-btn" onclick="filterTasks('high')">🔴 عالية</button>
+            <button class="filter-btn" onclick="filterTasks('medium')">🟡 متوسطة</button>
+            <button class="filter-btn" onclick="filterTasks('low')">🟢 منخفضة</button>
+        </div>
+
+        <div class="input-section search-box">
+            <input type="text" id="searchInput" placeholder="🔍 ابحث عن مهمة..." oninput="searchTasks()" />
+        </div>
+
+        <div class="tasks-section" id="tasksList">
+            <div class="empty-state">
+                <div class="icon">📝</div>
+                <h3>لا توجد مهام بعد</h3>
+                <p>ابدأ بإضافة مهمة جديدة من الأعلى</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+        let currentFilter = 'all';
+        let selectedPriority = 'medium';
+
+        // تحميل البيانات من التخزين المحلي
+        function loadTasks() {
+            const saved = localStorage.getItem('tasks');
+            if (saved) {
+                tasks = JSON.parse(saved);
+                renderTasks();
+                updateStats();
+            }
+        }
+
+        // حفظ البيانات
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        // عرض التاريخ الحالي
+        function displayDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('ar-SA', options);
+        }
+
+        // اختيار الأولوية
+        function selectPriority(priority) {
+            selectedPriority = priority;
+            document.querySelectorAll('.priority-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.priority-btn').forEach(btn => {
+                if (btn.classList.contains(priority)) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // إضافة مهمة جديدة
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const taskText = input.value.trim();
+            const taskStartTimeInput = document.getElementById('taskStartTime');
+            const taskEndTimeInput = document.getElementById('taskEndTime');
+            const startTime = taskStartTimeInput.value;
+            const endTime = taskEndTimeInput.value;
+
+            if (taskText === '') {
+                showNotification('⚠️ الرجاء كتابة نص المهمة', 'warning');
+                return;
+            }
+
+            // التحقق من صحة الأوقات
+            if (startTime && endTime && startTime >= endTime) {
+                showNotification('⚠️ وقت النهاية يجب أن يكون بعد وقت البداية', 'warning');
+                return;
+            }
+
+            const task = {
+                id: Date.now(),
+                text: taskText,
+                completed: false,
+                priority: selectedPriority,
+                startTime: startTime || null,
+                endTime: endTime || null,
+                time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
+                date: new Date().toLocaleDateString('ar-SA')
+            };
+
+            tasks.unshift(task);
+            input.value = '';
+            taskStartTimeInput.value = '';
+            taskEndTimeInput.value = '';
+            saveTasks();
+            renderTasks();
+            updateStats();
+            showNotification('✅ تمت إضافة المهمة بنجاح');
+            playSound();
+        }
+
+        // عرض المهام
+        function renderTasks() {
+            const tasksList = document.getElementById('tasksList');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filteredTasks = tasks.filter(task => {
+                const matchesSearch = task.text.toLowerCase().includes(searchTerm);
+                
+                if (currentFilter === 'completed') return task.completed && matchesSearch;
+                if (currentFilter === 'pending') return !task.completed && matchesSearch;
+                if (currentFilter === 'high' || currentFilter === 'medium' || currentFilter === 'low') {
+                    return task.priority === currentFilter && matchesSearch;
+                }
+                return matchesSearch;
+            });
+
+            // ترتيب المهام حسب الموعد
+            filteredTasks.sort((a, b) => {
+                // المهام غير المكتملة أولاً
+                if (a.completed !== b.completed) {
+                    return a.completed ? 1 : -1;
+                }
+                // المهام التي لها موعد بداية أولاً
+                if (a.startTime && !b.startTime) return -1;
+                if (!a.startTime && b.startTime) return 1;
+                // ترتيب حسب وقت البداية
+                if (a.startTime && b.startTime) {
+                    return a.startTime.localeCompare(b.startTime);
+                }
+                return 0;
+            });
+
+            if (filteredTasks.length === 0) {
+                const message = searchTerm ? 'لا توجد نتائج للبحث' : 'لا توجد مهام';
+                tasksList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📝</div>
+                        <h3>${message}</h3>
+                        <p>${currentFilter === 'all' ? 'ابدأ بإضافة مهمة جديدة' : 'لا توجد مهام في هذا القسم'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            tasksList.innerHTML = filteredTasks.map(task => {
+                const priorityIcon = task.priority === 'high' ? '🔴' : task.priority === 'medium' ? '🟡' : '🟢';
+                const priorityText = task.priority === 'high' ? 'عالية' : task.priority === 'medium' ? 'متوسطة' : 'منخفضة';
+                
+                let timeInfoHTML = '';
+                if (task.startTime && task.endTime) {
+                    const now = new Date();
+                    const currentTime = now.getHours() * 60 + now.getMinutes();
+                    
+                    const [startHour, startMinute] = task.startTime.split(':').map(Number);
+                    const [endHour, endMinute] = task.endTime.split(':').map(Number);
+                    const startTimeMinutes = startHour * 60 + startMinute;
+                    const endTimeMinutes = endHour * 60 + endMinute;
+                    
+                    // حساب المدة
+                    let durationMinutes = endTimeMinutes - startTimeMinutes;
+                    if (durationMinutes < 0) durationMinutes += 24 * 60; // في حالة تجاوز منتصف الليل
+                    
+                    const hours = Math.floor(durationMinutes / 60);
+                    const minutes = durationMinutes % 60;
+                    let durationText = '';
+                    if (hours > 0) durationText += hours + ' ساعة';
+                    if (hours > 0 && minutes > 0) durationText += ' و ';
+                    if (minutes > 0) durationText += minutes + ' دقيقة';
+                    
+                    // تحديد حالة المهمة
+                    const isInProgress = !task.completed && currentTime >= startTimeMinutes && currentTime < endTimeMinutes;
+                    const isOverdue = !task.completed && currentTime >= endTimeMinutes;
+                    const isUpcoming = currentTime < startTimeMinutes;
+                    
+                    // تحويل الأوقات إلى صيغة 12 ساعة
+                    const formatTime = (hour, minute) => {
+                        const period = hour >= 12 ? 'مساءً' : 'صباحاً';
+                        const hour12 = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour);
+                        return `${hour12}:${minute.toString().padStart(2, '0')} ${period}`;
+                    };
+                    
+                    const formattedStart = formatTime(startHour, startMinute);
+                    const formattedEnd = formatTime(endHour, endMinute);
+                    
+                    // عرض حالة المهمة
+                    let statusClass = '';
+                    let statusIcon = '⏰';
+                    if (isInProgress) {
+                        statusClass = 'in-progress';
+                        statusIcon = '▶️';
+                    } else if (isOverdue) {
+                        statusClass = 'overdue';
+                        statusIcon = '⚠️';
+                    } else if (isUpcoming) {
+                        statusIcon = '⏳';
+                    }
+                    
+                    timeInfoHTML = `
+                        <span class="task-deadline ${statusClass}">${statusIcon} ${formattedStart} - ${formattedEnd}</span>
+                        <span class="task-duration">⏱️ ${durationText}</span>
+                    `;
+                } else if (task.startTime) {
+                    const [startHour, startMinute] = task.startTime.split(':').map(Number);
+                    const period = startHour >= 12 ? 'مساءً' : 'صباحاً';
+                    const hour12 = startHour > 12 ? startHour - 12 : (startHour === 0 ? 12 : startHour);
+                    const formattedStart = `${hour12}:${startMinute.toString().padStart(2, '0')} ${period}`;
+                    timeInfoHTML = `<span class="task-time-range">⏰ البداية: ${formattedStart}</span>`;
+                } else if (task.endTime) {
+                    const [endHour, endMinute] = task.endTime.split(':').map(Number);
+                    const period = endHour >= 12 ? 'مساءً' : 'صباحاً';
+                    const hour12 = endHour > 12 ? endHour - 12 : (endHour === 0 ? 12 : endHour);
+                    const formattedEnd = `${hour12}:${endMinute.toString().padStart(2, '0')} ${period}`;
+                    timeInfoHTML = `<span class="task-time-range">⏰ النهاية: ${formattedEnd}</span>`;
+                }
+                
+                return `
+                    <div class="task-item priority-${task.priority} ${task.completed ? 'completed' : ''}">
+                        <input type="checkbox" class="task-checkbox" 
+                               ${task.completed ? 'checked' : ''} 
+                               onchange="toggleTask(${task.id})">
+                        <div class="task-content">
+                            <div class="task-text">${task.text}</div>
+                            <div class="task-meta">
+                                <span class="priority-badge ${task.priority}">${priorityIcon} ${priorityText}</span>
+                                ${timeInfoHTML}
+                                <span>🕐 ${task.time}</span>
+                                <span>📅 ${task.date}</span>
+                            </div>
+                        </div>
+                        <button class="btn-delete" onclick="deleteTask(${task.id})">🗑️</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // تبديل حالة المهمة
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+                updateStats();
+                if (task.completed) {
+                    showNotification('🎉 أحسنت! مهمة مكتملة');
+                    playSound();
+                }
+            }
+        }
+
+        // حذف مهمة
+        function deleteTask(id) {
+            if (confirm('هل أنت متأكد من حذف هذه المهمة؟')) {
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks();
+                renderTasks();
+                updateStats();
+                showNotification('🗑️ تم حذف المهمة');
+            }
+        }
+
+        // حذف المهام المكتملة
+        function clearCompleted() {
+            const completedCount = tasks.filter(t => t.completed).length;
+            if (completedCount === 0) {
+                showNotification('⚠️ لا توجد مهام مكتملة لحذفها', 'warning');
+                return;
+            }
+            if (confirm(`هل تريد حذف ${completedCount} مهمة مكتملة؟`)) {
+                tasks = tasks.filter(t => !t.completed);
+                saveTasks();
+                renderTasks();
+                updateStats();
+                showNotification('✅ تم حذف المهام المكتملة');
+            }
+        }
+
+        // حذف جميع المهام
+        function clearAll() {
+            if (tasks.length === 0) {
+                showNotification('⚠️ لا توجد مهام لحذفها', 'warning');
+                return;
+            }
+            if (confirm('هل أنت متأكد من حذف جميع المهام؟')) {
+                tasks = [];
+                saveTasks();
+                renderTasks();
+                updateStats();
+                showNotification('🗑️ تم حذف جميع المهام');
+            }
+        }
+
+        // تصفية المهام
+        function filterTasks(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.filter-btn').forEach((btn, index) => {
+                const filters = ['all', 'pending', 'completed', 'high', 'medium', 'low'];
+                if (filters[index] === filter) {
+                    btn.classList.add('active');
+                }
+            });
+            renderTasks();
+        }
+
+        // البحث في المهام
+        function searchTasks() {
+            renderTasks();
+        }
+
+        // تحديث الإحصائيات
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const pending = total - completed;
+            const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('pendingTasks').textContent = pending;
+            document.getElementById('completionRate').textContent = progress + '%';
+            
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = progress + '%';
+            progressFill.setAttribute('data-progress', progress + '%');
+        }
+
+        // تصدير المهام
+        function exportTasks() {
+            if (tasks.length === 0) {
+                showNotification('⚠️ لا توجد مهام لتصديرها', 'warning');
+                return;
+            }
+
+            let text = '📋 قائمة المهام\n';
+            text += '=' .repeat(50) + '\n\n';
+            
+            tasks.forEach((task, index) => {
+                const status = task.completed ? '✅' : '⏳';
+                const priority = task.priority === 'high' ? '🔴' : task.priority === 'medium' ? '🟡' : '🟢';
+                text += `${index + 1}. ${status} ${priority} ${task.text}\n`;
+                
+                if (task.startTime && task.endTime) {
+                    const [startHour, startMinute] = task.startTime.split(':').map(Number);
+                    const [endHour, endMinute] = task.endTime.split(':').map(Number);
+                    
+                    const formatTime = (hour, minute) => {
+                        const period = hour >= 12 ? 'مساءً' : 'صباحاً';
+                        const hour12 = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour);
+                        return `${hour12}:${minute.toString().padStart(2, '0')} ${period}`;
+                    };
+                    
+                    const durationMinutes = (endHour * 60 + endMinute) - (startHour * 60 + startMinute);
+                    const hours = Math.floor(durationMinutes / 60);
+                    const minutes = durationMinutes % 60;
+                    let durationText = '';
+                    if (hours > 0) durationText += hours + ' ساعة';
+                    if (hours > 0 && minutes > 0) durationText += ' و ';
+                    if (minutes > 0) durationText += minutes + ' دقيقة';
+                    
+                    text += `   ⏰ من ${formatTime(startHour, startMinute)} إلى ${formatTime(endHour, endMinute)}\n`;
+                    text += `   ⏱️ المدة: ${durationText}\n`;
+                } else if (task.startTime) {
+                    const [hour, minute] = task.startTime.split(':').map(Number);
+                    const period = hour >= 12 ? 'مساءً' : 'صباحاً';
+                    const hour12 = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour);
+                    text += `   ⏰ البداية: ${hour12}:${minute.toString().padStart(2, '0')} ${period}\n`;
+                } else if (task.endTime) {
+                    const [hour, minute] = task.endTime.split(':').map(Number);
+                    const period = hour >= 12 ? 'مساءً' : 'صباحاً';
+                    const hour12 = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour);
+                    text += `   ⏰ النهاية: ${hour12}:${minute.toString().padStart(2, '0')} ${period}\n`;
+                }
+                
+                text += `   تاريخ الإضافة: ${task.time} | ${task.date}\n\n`;
+            });
+
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `مهامي_${new Date().toLocaleDateString('ar-SA')}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showNotification('💾 تم تصدير المهام بنجاح');
+        }
+
+        // مسح الأوقات
+        function clearTimes() {
+            document.getElementById('taskStartTime').value = '';
+            document.getElementById('taskEndTime').value = '';
+        }
+
+        // تبديل الوضع الليلي
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+            event.target.textContent = isDark ? '☀️' : '🌙';
+        }
+
+        // تحميل الوضع الليلي
+        function loadTheme() {
+            const isDark = localStorage.getItem('darkMode') === 'true';
+            if (isDark) {
+                document.body.classList.add('dark-mode');
+                document.querySelector('.theme-toggle').textContent = '☀️';
+            }
+        }
+
+        // عرض إشعار
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            notification.style.background = type === 'warning' ? '#ffc107' : '#28a745';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // تشغيل صوت
+        function playSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        // الضغط على Enter لإضافة مهمة
+        document.getElementById('taskInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // تهيئة التطبيق
+        window.onload = function() {
+            displayDate();
+            loadTheme();
+            loadTasks();
+        };
+    </script>
+</body>
+</html>
